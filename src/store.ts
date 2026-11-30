@@ -212,6 +212,7 @@ export type BeamlineStateProperties = {
   host: string;
   pvwsHost?: string;
   mjpgEndpoint?: string;
+  atlasUrl?: string;
   loaded: boolean;
 };
 
@@ -238,6 +239,7 @@ const defaultBeamline: BeamlineStateProperties = {
   host: "",
   pvwsHost: undefined,
   mjpgEndpoint: undefined,
+  atlasUrl: undefined,
   entryPoint: "",
   topLevelScreen: "",
   screenTree: [],

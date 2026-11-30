@@ -6,6 +6,7 @@ export type BeamlinesConfig = {
     host: string;
     mjpgEndpoint: string | undefined;
     entryPoint: string;
+    atlasUrl: string | undefined;
   };
 };
 
