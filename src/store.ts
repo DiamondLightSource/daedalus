@@ -183,11 +183,7 @@ interface LoadScreens {
 }
 
 type BeamlineAction =
-  | AppendBeamlines
-  | ChangeBeamline
-  | ChangeScreen
-  | OpenMenuBar
-  | LoadScreens;
+  AppendBeamlines | ChangeBeamline | ChangeScreen | OpenMenuBar | LoadScreens;
 
 export type Macros = {
   [key: string]: string;

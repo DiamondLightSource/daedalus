@@ -17,9 +17,7 @@ interface UseQuickScreensProps {
 }
 
 type PendingAction =
-  | { type: "overwrite"; name: string }
-  | { type: "delete"; name: string }
-  | null;
+  { type: "overwrite"; name: string } | { type: "delete"; name: string } | null;
 
 /**
  * Hook for loading and parsing Quick Screens from the local storage tree
