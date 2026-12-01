@@ -89,7 +89,7 @@ export default function PageNavigationList({
   const location = useLocation();
   const { state } = useContext(BeamlineTreeStateContext);
   const currentBeamline = state.currentBeamline;
-  const atlasUrl = state.beamlines[currentBeamline]?.atlasUrl;
+  const externalLinks = state.beamlines[currentBeamline]?.externalLinks;
 
   return (
     <Box sx={{ overflow: "auto", flexShrink: 0 }}>
@@ -109,16 +109,19 @@ export default function PageNavigationList({
             onClick={() => navigate(page.route, { state: location.state })}
           />
         ))}
-        {atlasUrl && (
-          <NavRow
-            key={`Atlas ${currentBeamline}`}
-            icon={<PublicIcon />}
-            label={`Atlas ${currentBeamline}`}
-            ariaLabel={"open the atlas ui"}
-            collapsed={collapsed}
-            onClick={() => window.open(atlasUrl, "_blank")}
-          />
-        )}
+        {externalLinks &&
+          externalLinks.map(link => (
+            <NavRow
+              key={`${link.label}-${link.url}`}
+              icon={<PublicIcon />}
+              label={link.label}
+              ariaLabel={`open ${link.label} in a new tab`}
+              collapsed={collapsed}
+              onClick={() =>
+                window.open(link.url, "_blank", "noopener,noreferrer")
+              }
+            />
+          ))}
       </List>
     </Box>
   );

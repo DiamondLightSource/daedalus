@@ -24,7 +24,10 @@ The basic configuration parameters for Daedalus are loaded at runtime from the J
   beamlines: {
     [BEAMLINE_NAME: string]: {
       host: string,
-      entrypoint: string
+      entrypoint: string,
+      mjpgEndpoint: string, # Url for PVA to video MJPEG streams
+      pvwsHost: string, # Url for specific beamline PVWS instance
+      externalLinks: {url: string, label: string}[] # Any relevant external applications to link in navigation
     }
   }
 }

@@ -1,5 +1,5 @@
 import { TreeViewBaseItem } from "@mui/x-tree-view";
-import { BeamlinesConfig } from "./config";
+import { BeamlinesConfig, ExternalLinks } from "./config";
 import { extractDisplayNameFromScreenUrlId } from "./utils/screenUrlIdUtils";
 export const LOAD_NEXT_FILE = "loadNextFile";
 export const ADD_FILE = "addFile";
@@ -212,7 +212,7 @@ export type BeamlineStateProperties = {
   host: string;
   pvwsHost?: string;
   mjpgEndpoint?: string;
-  atlasUrl?: string;
+  externalLinks?: ExternalLinks[];
   loaded: boolean;
 };
 
@@ -239,7 +239,7 @@ const defaultBeamline: BeamlineStateProperties = {
   host: "",
   pvwsHost: undefined,
   mjpgEndpoint: undefined,
-  atlasUrl: undefined,
+  externalLinks: undefined,
   entryPoint: "",
   topLevelScreen: "",
   screenTree: [],
