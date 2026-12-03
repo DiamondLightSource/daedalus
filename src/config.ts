@@ -1,11 +1,17 @@
 import { CsWebLibConfig, httpRequest } from "@diamondlightsource/cs-web-lib";
 
+export type ExternalLinks = {
+  url: string;
+  label: string;
+};
+
 export type BeamlinesConfig = {
   [beamline: string]: {
     pvwsHost: string | undefined;
     host: string;
     mjpgEndpoint: string | undefined;
     entryPoint: string;
+    externalLinks: ExternalLinks[] | undefined;
   };
 };
 

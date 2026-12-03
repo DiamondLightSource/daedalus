@@ -10,6 +10,9 @@ import {
 import { useNavigate, useLocation } from "react-router";
 import { PageRouteInfo } from "../routes/PageRouteInfo";
 import { ListItem } from "@mui/material";
+import { useContext } from "react";
+import { BeamlineTreeStateContext } from "../contexts/BeamlineTreeStateContext";
+import PublicIcon from "@mui/icons-material/Public";
 
 function NavRow({
   icon,
@@ -84,6 +87,9 @@ export default function PageNavigationList({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { state } = useContext(BeamlineTreeStateContext);
+  const currentBeamline = state.currentBeamline;
+  const externalLinks = state.beamlines[currentBeamline]?.externalLinks;
 
   return (
     <Box sx={{ overflow: "auto", flexShrink: 0 }}>
@@ -103,6 +109,19 @@ export default function PageNavigationList({
             onClick={() => navigate(page.route, { state: location.state })}
           />
         ))}
+        {externalLinks &&
+          externalLinks.map(link => (
+            <NavRow
+              key={`${link.label}-${link.url}`}
+              icon={<PublicIcon />}
+              label={link.label}
+              ariaLabel={`open ${link.label} in a new tab`}
+              collapsed={collapsed}
+              onClick={() =>
+                window.open(link.url, "_blank", "noopener,noreferrer")
+              }
+            />
+          ))}
       </List>
     </Box>
   );

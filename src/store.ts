@@ -1,5 +1,5 @@
 import { TreeViewBaseItem } from "@mui/x-tree-view";
-import { BeamlinesConfig } from "./config";
+import { BeamlinesConfig, ExternalLinks } from "./config";
 import { extractDisplayNameFromScreenUrlId } from "./utils/screenUrlIdUtils";
 export const LOAD_NEXT_FILE = "loadNextFile";
 export const ADD_FILE = "addFile";
@@ -183,11 +183,7 @@ interface LoadScreens {
 }
 
 type BeamlineAction =
-  | AppendBeamlines
-  | ChangeBeamline
-  | ChangeScreen
-  | OpenMenuBar
-  | LoadScreens;
+  AppendBeamlines | ChangeBeamline | ChangeScreen | OpenMenuBar | LoadScreens;
 
 export type Macros = {
   [key: string]: string;
@@ -212,6 +208,7 @@ export type BeamlineStateProperties = {
   host: string;
   pvwsHost?: string;
   mjpgEndpoint?: string;
+  externalLinks?: ExternalLinks[];
   loaded: boolean;
 };
 
@@ -238,6 +235,7 @@ const defaultBeamline: BeamlineStateProperties = {
   host: "",
   pvwsHost: undefined,
   mjpgEndpoint: undefined,
+  externalLinks: undefined,
   entryPoint: "",
   topLevelScreen: "",
   screenTree: [],
