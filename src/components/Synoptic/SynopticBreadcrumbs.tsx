@@ -53,8 +53,6 @@ const handleClick =
   ) =>
   (event: any) => {
     if (event.target.pathname) {
-      event.preventDefault();
-
       const params = parseFullSynopticPath(decodeURI(event.target.pathname));
 
       executeOpenPageActionWithUrlId(

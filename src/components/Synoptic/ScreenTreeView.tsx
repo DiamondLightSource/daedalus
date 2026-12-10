@@ -7,11 +7,32 @@ import { MenuContext } from "../../contexts/MenuContext";
 import { FileIDs } from "../../store";
 import { executeOpenPageActionWithFileGuid } from "../../utils/csWebLibActions";
 import { getTopLevelChildIds, getParentIds } from "../utils";
+import { TreeItem, TreeItemProps } from "@mui/x-tree-view/TreeItem";
+import { createContext, forwardRef } from "react";
+import { openInNewTab, useNavContextMenu } from "../../hooks/useNavContextMenu";
+
+const TreeItemMenuContext = createContext<
+  (e: React.MouseEvent, itemId: string) => void
+>(() => {});
+
+const ScreenTreeItem = forwardRef<HTMLLIElement, TreeItemProps>(
+  function ScreenTreeItem(props, ref) {
+    const onItemContextMenu = useContext(TreeItemMenuContext);
+    return (
+      <TreeItem
+        {...props}
+        ref={ref}
+        onContextMenu={e => onItemContextMenu(e, props.itemId)}
+      />
+    );
+  }
+);
 
 export default function ScreenTreeView() {
   const { state } = useContext(BeamlineTreeStateContext);
   const { menuOpen } = useContext(MenuContext);
   const fileContext = useContext(FileContext);
+  const { open, menuElement } = useNavContextMenu();
   const [expandedScreens, setExpandedScreens] = useState<TreeViewItemId[]>([]);
 
   const handleClick = (itemId: string) => {
@@ -47,30 +68,61 @@ export default function ScreenTreeView() {
     setExpandedScreens([...topLevelScreens, ...currentExpandedScreens]);
   }, [state.beamlines, state.currentBeamline, currentScreenTree]);
 
+  const handleContextMenu = (e: React.MouseEvent, itemId: string) => {
+    const currentFileUrl = currentFileMetadata[itemId].urlId;
+    const disabled = currentFileMetadata[itemId]?.exists === false;
+    open(
+      e,
+      disabled
+        ? []
+        : [
+            {
+              id: "new-tab",
+              label: "Open in new tab",
+              onSelect: () => openInNewTab(currentFileUrl)
+            },
+            {
+              id: "new-window",
+              label: "Open in new window",
+              onSelect: () =>
+                window.open(
+                  currentFileUrl,
+                  "_blank",
+                  "noopener,noreferrer,popup"
+                )
+            }
+          ]
+    );
+  };
+
   return (
     <>
-      {menuOpen ? (
-        <RichTreeView
-          items={currentScreenTree}
-          selectedItems={state.currentScreenId}
-          expandedItems={expandedScreens}
-          onExpandedItemsChange={(_event, itemIds) =>
-            setExpandedScreens(itemIds)
-          }
-          onItemClick={(_event, itemId) => {
-            if (!itemId || currentFileMetadata[itemId]?.exists === false) {
-              return;
+      <TreeItemMenuContext.Provider value={handleContextMenu}>
+        {menuOpen ? (
+          <RichTreeView
+            slots={{ item: ScreenTreeItem }}
+            items={currentScreenTree}
+            selectedItems={state.currentScreenId}
+            expandedItems={expandedScreens}
+            onExpandedItemsChange={(_event, itemIds) =>
+              setExpandedScreens(itemIds)
             }
-            handleClick(itemId);
-          }}
-          expansionTrigger="iconContainer"
-          isItemDisabled={item =>
-            currentFileMetadata[item.id]?.exists === false
-          }
-        />
-      ) : (
-        <></>
-      )}
+            onItemClick={(_event, itemId) => {
+              if (!itemId || currentFileMetadata[itemId]?.exists === false) {
+                return;
+              }
+              handleClick(itemId);
+            }}
+            expansionTrigger="iconContainer"
+            isItemDisabled={item =>
+              currentFileMetadata[item.id]?.exists === false
+            }
+          />
+        ) : (
+          <></>
+        )}
+        {menuElement}
+      </TreeItemMenuContext.Provider>
     </>
   );
 }
