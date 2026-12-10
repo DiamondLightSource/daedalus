@@ -13,6 +13,7 @@ import { ListItem } from "@mui/material";
 import { useContext } from "react";
 import { BeamlineTreeStateContext } from "../contexts/BeamlineTreeStateContext";
 import PublicIcon from "@mui/icons-material/Public";
+import { openInNewTab, useNavContextMenu } from "../hooks/useNavContextMenu";
 
 function NavRow({
   icon,
@@ -20,7 +21,8 @@ function NavRow({
   ariaLabel,
   selected,
   collapsed,
-  onClick
+  onClick,
+  onContextMenu
 }: {
   icon: React.ReactNode;
   label: string;
@@ -28,6 +30,7 @@ function NavRow({
   selected?: boolean;
   collapsed: boolean;
   onClick: () => void;
+  onContextMenu?: (e: React.MouseEvent) => void;
 }) {
   const iconEl = (
     <ListItemIcon
@@ -56,6 +59,7 @@ function NavRow({
           borderRadius: 2,
           "&.Mui-selected": { bgcolor: "action.selected" }
         }}
+        onContextMenu={onContextMenu}
       >
         {collapsed ? (
           <Tooltip title={label} placement="right">
@@ -90,6 +94,15 @@ export default function PageNavigationList({
   const { state } = useContext(BeamlineTreeStateContext);
   const currentBeamline = state.currentBeamline;
   const externalLinks = state.beamlines[currentBeamline]?.externalLinks;
+  const { open, menuElement } = useNavContextMenu();
+
+  const newTabItem = (url: string) => [
+    {
+      id: "new-tab",
+      label: "Open in new tab",
+      onSelect: () => openInNewTab(url)
+    }
+  ];
 
   return (
     <Box sx={{ overflow: "auto", flexShrink: 0 }}>
@@ -107,6 +120,7 @@ export default function PageNavigationList({
                 : location.pathname.startsWith(page.route)
             }
             onClick={() => navigate(page.route, { state: location.state })}
+            onContextMenu={e => open(e, newTabItem(page.route))}
           />
         ))}
         {externalLinks &&
@@ -120,9 +134,11 @@ export default function PageNavigationList({
               onClick={() =>
                 window.open(link.url, "_blank", "noopener,noreferrer")
               }
+              onContextMenu={e => open(e, newTabItem(link.url))}
             />
           ))}
       </List>
+      {menuElement}
     </Box>
   );
 }
