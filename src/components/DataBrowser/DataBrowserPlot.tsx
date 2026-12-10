@@ -1,12 +1,18 @@
 import { IconButton, Paper as MuiPaper, styled } from "@mui/material";
 import { APP_BAR_HEIGHT } from "../../utils/helper";
 import {
-  EmbeddedDisplay,
-  newRelativePosition
+  ColorUtils,
+  DataBrowser,
+  Display,
+  newAxis,
+  newPlt,
+  newRelativePosition,
+  newTrace
 } from "@diamondlightsource/cs-web-lib";
 import SsidChartIcon from "@mui/icons-material/SsidChart";
-import { useContext } from "react";
+import { useContext, useMemo } from "react";
 import { MenuContext } from "../../contexts/MenuContext";
+import { useSearchParams } from "react-router";
 
 const Paper = styled(MuiPaper)({
   height: `calc(100dvh - ${APP_BAR_HEIGHT}px - 10px)`,
@@ -17,6 +23,44 @@ const Paper = styled(MuiPaper)({
 
 export default function DataBrowserPlot() {
   const { setTracesPanelOpen } = useContext(MenuContext);
+  const [searchParams] = useSearchParams();
+  // For now single PV, use multiple later when developed
+  const pvNames = searchParams.get("pvs") ?? "SR-DI-DCCT-01:SIGNAL";
+
+  // Create plt instance
+  // TO DO - allow user input to influence these properties
+  const pltConfig = useMemo(
+    () =>
+      newPlt({
+        pvlist: [
+          newTrace({
+            name: pvNames,
+            yPv: pvNames,
+            lineWidth: 2,
+            pointSize: 2,
+            archive: {
+              name: "Primary Archiver Appliance",
+              url: "https://archappl.diamond.ac.uk/retrieval"
+            },
+            traceType: 2,
+            color: ColorUtils.RED
+          })
+        ],
+        axes: [
+          newAxis({
+            fromOpi: false,
+            minimum: -1,
+            maximum: 305,
+            title: pvNames,
+            autoscale: false
+          })
+        ],
+        start: "-1 hours",
+        end: "now",
+        updatePeriod: 1
+      }),
+    [pvNames]
+  );
 
   const openTracesPanel = () => {
     setTracesPanelOpen?.(true);
@@ -24,16 +68,13 @@ export default function DataBrowserPlot() {
 
   return (
     <Paper>
-      <EmbeddedDisplay
-        file={{
-          path: "/BOBs/databrowser/demo.bob",
-          defaultProtocol: "ca",
-          macros: {}
-        }}
-        position={newRelativePosition("0", "0", "100%", "100%")}
-        scroll={false}
-        resize={"scroll-content"}
-      />
+      <Display position={newRelativePosition(0, 0, "100%", "100%")}>
+        <DataBrowser
+          pvMetadataList={[{pvName: {name: pvNames, protocol: "ca"}}]}
+          position={newRelativePosition(0, 0, "100%", "100%")}
+          plt={pltConfig}
+        />
+      </Display>
       <IconButton
         color="inherit"
         onClick={openTracesPanel}
