@@ -4,8 +4,8 @@ import MenuItem from "@mui/material/MenuItem";
 
 /**
  * Context Menu used in app-level navigation
- * @param props 
- * @returns 
+ * @param props
+ * @returns
  */
 export default function ContextMenu(props: { children: React.ReactNode }) {
   const [contextMenu, setContextMenu] = React.useState<{
@@ -21,8 +21,7 @@ export default function ContextMenu(props: { children: React.ReactNode }) {
             mouseX: event.clientX + 2,
             mouseY: event.clientY - 6
           }
-        :
-          null
+        : null
     );
 
     const selection = document.getSelection();

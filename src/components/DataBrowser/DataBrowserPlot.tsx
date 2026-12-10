@@ -70,7 +70,7 @@ export default function DataBrowserPlot() {
     <Paper>
       <Display position={newRelativePosition(0, 0, "100%", "100%")}>
         <DataBrowser
-          pvMetadataList={[{pvName: {name: pvNames, protocol: "ca"}}]}
+          pvMetadataList={[{ pvName: { name: pvNames, protocol: "ca" } }]}
           position={newRelativePosition(0, 0, "100%", "100%")}
           plt={pltConfig}
         />

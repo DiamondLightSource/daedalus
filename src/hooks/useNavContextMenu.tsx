@@ -19,7 +19,7 @@ export const openInNewTab = (url: string): void => {
 };
 
 /**
- * Hook that provides a context menu for navigation items 
+ * Hook that provides a context menu for navigation items
  * (separate to the cs-web-lib context menu)
  * e.g.
  * const { open, menuElement } = useItemContextMenu();
