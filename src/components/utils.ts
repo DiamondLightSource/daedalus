@@ -130,3 +130,14 @@ export const getParentIds = (
   }
   return [];
 };
+
+/**
+ * Passes a search param to URL to collapse menu
+ * @param url
+ * @returns
+ */
+export const withCollapsedMenu = (url: string): string => {
+  const target = new URL(url, window.location.href);
+  target.searchParams.set("menuOpen", "false");
+  return target.toString();
+};

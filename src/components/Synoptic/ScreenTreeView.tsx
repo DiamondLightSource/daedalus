@@ -6,10 +6,11 @@ import { BeamlineTreeStateContext } from "../../contexts/BeamlineTreeStateContex
 import { MenuContext } from "../../contexts/MenuContext";
 import { FileIDs } from "../../store";
 import { executeOpenPageActionWithFileGuid } from "../../utils/csWebLibActions";
-import { getTopLevelChildIds, getParentIds } from "../utils";
+import { getTopLevelChildIds, getParentIds, withCollapsedMenu } from "../utils";
 import { TreeItem, TreeItemProps } from "@mui/x-tree-view/TreeItem";
 import { createContext, forwardRef } from "react";
 import { openInNewTab, useNavContextMenu } from "../../hooks/useNavContextMenu";
+import { buildSynopticScreenPath } from "../../utils/screenUrlIdUtils";
 
 const TreeItemMenuContext = createContext<
   (e: React.MouseEvent, itemId: string) => void
@@ -79,14 +80,29 @@ export default function ScreenTreeView() {
             {
               id: "new-tab",
               label: "Open in new tab",
-              onSelect: () => openInNewTab(currentFileUrl)
+              onSelect: () =>
+                openInNewTab(
+                  encodeURI(
+                    buildSynopticScreenPath(
+                      state.currentBeamline,
+                      currentFileUrl
+                    )
+                  )
+                )
             },
             {
               id: "new-window",
               label: "Open in new window",
               onSelect: () =>
                 window.open(
-                  currentFileUrl,
+                  withCollapsedMenu(
+                    encodeURI(
+                      buildSynopticScreenPath(
+                        state.currentBeamline,
+                        currentFileUrl
+                      )
+                    )
+                  ),
                   "_blank",
                   "noopener,noreferrer,popup"
                 )

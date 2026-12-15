@@ -25,7 +25,10 @@ export function AppLayout() {
   const isLanding = Boolean(useMatch({ path: "/", end: true }));
   const showMenu = !isLanding;
 
-  const [menuOpen, setMenuOpen] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(
+    () =>
+      new URLSearchParams(window.location.search).get("menuOpen") !== "false"
+  );
   const [tracesPanelOpen, setTracesPanelOpen] = useState(false);
 
   const [quickScreenEditable, setQuickScreenEditable] = useState(false);
