@@ -5,12 +5,18 @@ import ScreenDisplay from "../components/Synoptic/ScreenDisplay";
 import { parseScreenTree } from "../utils/parser";
 import {
   buildUrl,
+  ContextMenuProvider,
   FileContext,
   FileDescription,
   useNotification
 } from "@diamondlightsource/cs-web-lib";
 import { RotatingLines } from "react-loader-spinner";
-import { useParams, useSearchParams, useLocation } from "react-router";
+import {
+  useParams,
+  useSearchParams,
+  useLocation,
+  useNavigate
+} from "react-router";
 import {
   executeOpenPageActionWithUrlId,
   executeOpenPageAction
@@ -21,6 +27,7 @@ const FILE_DESCRIPTION_SEARCH_PARAMETER_NAME = "file_description";
 const MACROS_SEARCH_PARAMETER_NAME = "macros";
 
 export function SynopticPage() {
+  const navigate = useNavigate();
   const { state, dispatch } = useContext(BeamlineTreeStateContext);
   const { beamline: paramsBeamline, "*": paramsScreenUrlId } = useParams();
   const fileContext = useContext(FileContext);
@@ -120,7 +127,22 @@ export function SynopticPage() {
   }, []);
 
   return state.filesLoaded ? (
-    <ScreenDisplay />
+    <ContextMenuProvider
+      getExtraItems={({ pvName }) =>
+        pvName
+          ? [
+              {
+                id: "data-browser",
+                label: "Open PV in Data Browser",
+                onSelect: () =>
+                  navigate(`/data-browser?pvs=${encodeURIComponent(pvName)}`)
+              }
+            ]
+          : []
+      }
+    >
+      <ScreenDisplay />
+    </ContextMenuProvider>
   ) : (
     <>
       <Box
